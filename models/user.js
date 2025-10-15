@@ -1,5 +1,8 @@
 const { DataTypes, Model } = require('sequelize');
 const { sequelize } = require('../config/database');
+const bcrypt = require('bcrypt');
+
+const SALT_ROUNDS = 10;
 
 class User extends Model {}
 
@@ -20,23 +23,50 @@ User.init(
       unique: true,
       validate: { isEmail: true }
     },
-    passwordHash: {
+    password: {
       type: DataTypes.STRING,
       allowNull: false
     },
     role: {
-      type: DataTypes.ENUM('admin', 'customer'),
+      type: DataTypes.ENUM('user', 'admin'),
       allowNull: false,
-      defaultValue: 'customer'
+      defaultValue: 'user'
+    },
+    isActive: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true
+    },
+    deletedAt: {
+      type: DataTypes.DATE
     }
   },
   {
     sequelize,
     modelName: 'User',
     tableName: 'users',
-    timestamps: true
+    timestamps: true,
+    paranoid: true
   }
 );
+
+// Hooks para encriptar contraseña si cambió
+User.addHook('beforeCreate', async (user) => {
+  if (user.password) {
+    user.password = await bcrypt.hash(user.password, SALT_ROUNDS);
+  }
+});
+
+User.addHook('beforeUpdate', async (user) => {
+  if (user.changed('password')) {
+    user.password = await bcrypt.hash(user.password, SALT_ROUNDS);
+  }
+});
+
+// Método de instancia para comparar contraseña
+User.prototype.comparePassword = function (plainPassword) {
+  return bcrypt.compare(plainPassword, this.password);
+};
 
 module.exports = User;
 

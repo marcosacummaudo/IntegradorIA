@@ -1,4 +1,5 @@
 const { sequelize } = require('../config/database');
+const { Sequelize } = require('sequelize');
 
 // Import models
 const User = require('./user');
@@ -32,6 +33,7 @@ applyAssociations();
 
 module.exports = {
   sequelize,
+  Sequelize,
   models: {
     User,
     Category,
