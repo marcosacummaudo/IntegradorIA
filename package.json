@@ -11,7 +11,9 @@
     "db:verify": "node scripts/verify-models.js",
     "verify:userService": "node scripts/verify-user-service.js",
     "verify:productService": "node scripts/verify-product-service.js",
-    "verify:integration": "node scripts/integration-test.js"
+    "verify:integration": "node scripts/integration-test.js",
+    "verify:orderService": "node scripts/verify-order-service.js",
+    "verify:integration2": "node scripts/integration-test-v2.js"
   },
   "keywords": [
     "ecommerce",
